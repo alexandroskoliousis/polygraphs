@@ -4,25 +4,28 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "polygraphs"
-version = "0.0.22a1"
+version = "0.0.22-alpha"
 authors = [
     {name="Alexandros Koliousis", email="ak@akoliousis.com"},
     {name="Amil Mohanan", email="amil@mohanan.net"}
 ]
-license = "MIT"
+license = {text = "MIT License"}
 description = "Philosophical simulations on networks"
 readme = "README.md"
 keywords = ["philosophy", "epistemology", "simulation"]
-requires-python = ">=3.12"
+requires-python = ">=3.9"
 dependencies = [
-    "PyYAML",
+    "PyYaml",
     "pandas",
-    "numpy",
+    "numpy<2",
     "h5py",
     "matplotlib",
     "networkx",
-    "torch",
-    "ptgraph @ git+https://github.com/polygraphs/ptgraph.git@main",
+    "six",
+    "torch == 2.1",
+    "torchdata == 0.7.0",
+    "dgl ==  2.1.0",
+    "pydantic"
 ]
 
 [project.urls]
@@ -31,6 +34,3 @@ Documentation = "https://akoliousis.com/polygraphs/"
 
 [project.scripts]
 polygraphs = "polygraphs.run:run"
-
-[tool.setuptools.packages.find]
-include = ["polygraphs*"]
