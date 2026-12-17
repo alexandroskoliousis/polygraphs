@@ -206,6 +206,23 @@ class ModifiedUpdate(PooledUpdate):
         return math.jeffrey(prior, evidence, self.params.reliability)
 
 
+@register("pearl")
+class PearlUpdate(PooledUpdate):
+    """
+    Bayes' rule on pooled reports, assuming independent symmetric reporting
+    errors with probability 1 - params.reliability per trial.
+    """
+
+    def update(self, prior, evidence):
+        r = self.params.reliability
+        p = torch.sigmoid(evidence.logits)
+        p_report = r * p + (1 - r) * (1 - p)
+        adjusted_evidence = math.Evidence(
+            math._tologits(p_report), evidence.values, evidence.trials
+        )
+        return math.bayes(prior, adjusted_evidence)
+
+
 @register("aligned")
 class AlignedUpdate(PerNeighbourUpdate):
     """
