@@ -1,4 +1,4 @@
-import ptgraph
+import dgl
 import torch
 import networkx as nx
 

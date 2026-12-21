@@ -13,17 +13,18 @@ license = {text = "MIT License"}
 description = "Philosophical simulations on networks"
 readme = "README.md"
 keywords = ["philosophy", "epistemology", "simulation"]
-requires-python = ">=3.12"
+requires-python = ">=3.9"
 dependencies = [
     "PyYaml",
     "pandas",
-    "numpy",
+    "numpy<2",
     "h5py",
     "matplotlib",
     "networkx",
     "six",
-    "torch",
-    "ptgraph @ git+https://github.com/polygraphs/ptgraph.git@main",
+    "torch == 2.1",
+    "torchdata == 0.7.0",
+    "dgl ==  2.1.0",
     "pydantic"
 ]
 
