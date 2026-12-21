@@ -20,6 +20,8 @@ UNRELIABLE_ALIASES = {
     "UnreliableNetworkModifiedAlignedUniformOp": ("modified", "uniform"),
     "UnreliableNetworkModifiedAlignedBinomialOp": ("modified", "binomial"),
     "UnreliableNetworkModifiedAlignedNegativeEpsOp": ("modified", "negative_eps"),
+    "UnreliableNetworkPearlAlignedBinomialOp": ("pearl", "binomial"),
+    "UnreliableNetworkPearlAlignedNegativeEpsOp": ("pearl", "negative_eps"),
 }
 
 

@@ -90,6 +90,6 @@ class NegativeEpsSampler(Sampler):
 
         # Each node gets a private signal that provides information
         # about whether action B is indeed a good action
-        self._unreliable_sampler = torch.distributions.binomial.Binomial(
+        return torch.distributions.binomial.Binomial(
             total_count=count, probs=probs
         ).sample()
