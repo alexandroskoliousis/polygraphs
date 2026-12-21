@@ -1,32 +1,74 @@
-import dgl  # Importing Deep Graph Library (DGL) for graph manipulation
-import networkx as nx  # Importing networkx library for working with graphs
+import networkx as nx
+import ptgraph
+
+# DGL is only needed for legacy .bin files
+try:
+    import dgl
+
+    DGL_AVAILABLE = True
+except ImportError:
+    DGL_AVAILABLE = False
 
 
 class GraphConverter:
-    def get_graph_object(self, filepath):
-        # Load graph object from the specified filepath using dgl
-        graph, _ = dgl.load_graphs(filepath)
-        return graph[0]
+    """
+    Loads graph files and converts them to networkx Graph objects.
 
-    def convert_graph_networkx(self, graph):
-        # Remove self-loops from the graph and convert it to a networkx Graph object
-        graph = dgl.remove_self_loop(graph)
-        G = nx.Graph(dgl.to_networkx(graph))
-        # Copy edge and node data from .bin file into Graph object
+    Supports two formats:
+        - .pt  (ptgraph) — loaded with ptgraph, no DGL dependency
+        - .bin (legacy)  — loaded with DGL (requires DGL to be installed)
+    """
+
+    # ------------------------------------------------------------------ #
+    #  .pt (ptgraph) loading
+    # ------------------------------------------------------------------ #
+
+    def _load_ptgraph_as_networkx(self, filepath):
+        """Load a .pt file via ptgraph and convert to an undirected networkx Graph."""
+        graphs, _ = ptgraph.load_graphs(filepath)
+        graph = ptgraph.remove_self_loop(graphs[0])
+        G = nx.Graph(ptgraph.to_networkx(graph))
         G.pg = {"ndata": graph.ndata, "edata": graph.edata}
         return G
 
+    # ------------------------------------------------------------------ #
+    #  .bin (DGL legacy) loading
+    # ------------------------------------------------------------------ #
+
+    def _load_bin_as_networkx(self, filepath):
+        """Load a .bin file via DGL and convert to an undirected networkx Graph."""
+        if not DGL_AVAILABLE:
+            raise ImportError(
+                "DGL is required to load legacy .bin graph files but is not installed."
+            )
+        graphs, _ = dgl.load_graphs(filepath)
+        graph = dgl.remove_self_loop(graphs[0])
+        G = nx.Graph(dgl.to_networkx(graph))
+        G.pg = {"ndata": graph.ndata, "edata": graph.edata}
+        return G
+
+    # ------------------------------------------------------------------ #
+    #  Public API
+    # ------------------------------------------------------------------ #
+
     def get_networkx_object(self, filepath):
-        # Get a networkx Graph object from the specified filepath
-        return self.convert_graph_networkx(self.get_graph_object(filepath))
+        """
+        Load a graph file and return a networkx Graph.
+
+        Parameters:
+            filepath: Path to a .pt or .bin file. Format is inferred from extension.
+        """
+        if str(filepath).endswith(".pt"):
+            return self._load_ptgraph_as_networkx(filepath)
+        else:
+            return self._load_bin_as_networkx(filepath)
 
 
 class Graphs:
     """
-    The Graphs class stores the graphs of simulations that have been
-    explicitly loaded for analysis using the GraphConverter
+    Lazily loads and caches networkx graphs for a set of simulations.
 
-    This class provides an iterator and get item to access graphs
+    Supports both .pt and legacy .bin files via GraphConverter.
     """
 
     def __init__(self, dataframe, graph_converter):

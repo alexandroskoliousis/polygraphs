@@ -34,3 +34,6 @@ Documentation = "https://akoliousis.com/polygraphs/"
 
 [project.scripts]
 polygraphs = "polygraphs.run:run"
+
+[tool.setuptools.packages.find]
+include = ["polygraphs*"]
